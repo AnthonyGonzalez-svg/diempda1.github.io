@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIEM - Panel de Administración</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            font-size: 15px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 80px;
+            background: linear-gradient(180deg, #1a3a2e 0%, #16423c 50%, #0f3027 100%);
+            transition: width 0.3s ease;
+            z-index: 1000;
+            overflow: hidden;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar:hover {
+            width: 250px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #2d5a4a;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ade80;
+            white-space: nowrap;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(74, 222, 128, 0.1);
+            border-left-color: #4ade80;
+        }
+
+        .nav-item.active {
+            background: rgba(74, 222, 128, 0.2);
+            border-left-color: #4ade80;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            min-width: 40px;
+            color: #4ade80;
+        }
+
+        .nav-text {
+            margin-left: 15px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .nav-text {
+            opacity: 1;
+        }
+
+        /* Dropdown Styles */
+        .dropdown-item {
+            position: relative;
+        }
+
+        .dropdown-arrow {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #4ade80;
+            transition: transform 0.3s ease;
+            opacity: 0;
+        }
+
+        .sidebar:hover .dropdown-arrow {
+            opacity: 1;
+        }
+
+        .dropdown-item.active .dropdown-arrow {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .dropdown-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: rgba(15, 48, 39, 0.8);
+        }
+
+        .dropdown-menu.open {
+            max-height: 200px;
+        }
+
+        .dropdown-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px 12px 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .dropdown-option:hover {
+            background: rgba(74, 222, 128, 0.1);
+            border-left-color: #4ade80;
+        }
+
+        .dropdown-option.active {
+            background: rgba(74, 222, 128, 0.2);
+            border-left-color: #4ade80;
+        }
+
+        .dropdown-option .nav-icon {
+            font-size: 16px;
+            min-width: 30px;
+        }
+
+        .dropdown-option .nav-text {
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 80px;
+            padding: 30px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2d5a4a;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4ade80;
+        }
+
+        /* Search and Add Button */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            background: rgba(45, 90, 74, 0.3);
+            border: 2px solid #2d5a4a;
+            border-radius: 25px;
+            color: #e0e0e0;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #4ade80;
+            box-shadow: 0 0 15px rgba(74, 222, 128, 0.3);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 222, 128, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #e0e0e0;
+            border: 2px solid rgba(224, 224, 224, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(224, 224, 224, 0.1);
+            border-color: rgba(224, 224, 224, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #b91c1c, #991b1b);
+            color: white;
+        }
+
+        .btn-warning {
+            background: transparent;
+            color: #e0e0e0;
+            border: 2px solid rgba(224, 224, 224, 0.3);
+        }
+
+        .btn-warning:hover {
+            background: rgba(224, 224, 224, 0.1);
+            border-color: rgba(224, 224, 224, 0.5);
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: rgba(45, 90, 74, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: linear-gradient(45deg, #1a3a2e, #16423c);
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            color: #4ade80;
+            border-bottom: 2px solid #2d5a4a;
+            font-size: 16px;
+        }
+
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #2d5a4a;
+            transition: background 0.3s ease;
+            font-size: 15px;
+        }
+
+        .table tr:hover {
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a3a2e 0%, #16423c 100%);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2d5a4a;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #e0e0e0;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #ef4444;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(45, 90, 74, 0.3);
+            border: 2px solid #2d5a4a;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4ade80;
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, rgba(45, 90, 74, 0.3), rgba(26, 58, 46, 0.3));
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #2d5a4a;
+            transition: transform 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(74, 222, 128, 0.2);
+        }
+
+        .card-title {
+            font-size: 16px;
+            color: #4ade80;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e0e0e0;
+        }
+
+        /* HTML Loader Styles */
+        .html-loader-container {
+            max-width: 800px;
+        }
+
+        .html-viewer {
+            background: rgba(45, 90, 74, 0.2);
+            border-radius: 15px;
+            min-height: 400px;
+            border: 2px solid #2d5a4a;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .viewer-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            color: #4ade80;
+            text-align: center;
+        }
+
+        .placeholder-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .viewer-placeholder h3 {
+            margin: 0 0 10px 0;
+            color: #4ade80;
+        }
+
+        .viewer-placeholder p {
+            margin: 0;
+            color: #e0e0e0;
+            opacity: 0.7;
+        }
+
+        .html-content {
+            width: 100%;
+            height: 500px;
+            border: none;
+            background: white;
+        }
+
+        /* Configuration Styles */
+        .config-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+        }
+
+        .config-card {
+            background: linear-gradient(135deg, rgba(45, 90, 74, 0.3), rgba(26, 58, 46, 0.3));
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #2d5a4a;
+        }
+
+        .config-card h3 {
+            color: #4ade80;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .config-card p {
+            color: #e0e0e0;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        /* Floating Admin Button */
+        .floating-admin-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            color: white;
+            border-radius: 50px;
+            padding: 15px 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(74, 222, 128, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            min-width: 60px;
+            overflow: hidden;
+        }
+
+        .floating-admin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(74, 222, 128, 0.6);
+        }
+
+        .floating-admin-btn.collapsed {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            padding: 0;
+            justify-content: center;
+        }
+
+        .floating-admin-btn.collapsed .admin-text {
+            opacity: 0;
+            width: 0;
+            margin: 0;
+        }
+
+        .admin-icon {
+            font-size: 20px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .admin-text {
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            
+            .sidebar:hover {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 60px;
+                padding: 20px 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: auto;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section-title {
+                font-size: 24px;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">DIEM</div>
+        </div>
+        <div class="nav-item active" onclick="showSection('dashboard')">
+            <div class="nav-icon">📊</div>
+            <div class="nav-text">Dashboard</div>
+        </div>
+        <div class="nav-item" onclick="showSection('productos')">
+            <div class="nav-icon">🍯</div>
+            <div class="nav-text">Productos</div>
+        </div>
+        <div class="nav-item" onclick="showSection('clientes')">
+            <div class="nav-icon">👥</div>
+            <div class="nav-text">Clientes</div>
+        </div>
+        <div class="nav-item" onclick="showSection('proveedores')">
+            <div class="nav-icon">🏭</div>
+            <div class="nav-text">Proveedores</div>
+        </div>
+        <div class="nav-item" onclick="showSection('pedidos')">
+            <div class="nav-icon">📦</div>
+            <div class="nav-text">Pedidos</div>
+        </div>
+        <div class="nav-item" onclick="showSection('ventas')">
+            <div class="nav-icon">💰</div>
+            <div class="nav-text">Ventas</div>
+        </div>
+        <div class="nav-item" onclick="showSection('inventario')">
+            <div class="nav-icon">📋</div>
+            <div class="nav-text">Inventario</div>
+        </div>
+        <div class="nav-item" onclick="showSection('recetas')">
+            <div class="nav-icon">📝</div>
+            <div class="nav-text">Recetas</div>
+        </div>
+
+    </div>
+
+    <!-- Floating Admin Button -->
+    <div class="floating-admin-btn" id="floatingAdminBtn" onclick="abrirArchivoHTML()">
+        <div class="admin-icon">⚙️</div>
+        <div class="admin-text">Administración</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="section-header">
+                <h1 class="section-title">Dashboard - DIEM</h1>
+            </div>
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <div class="card-title">Total Productos</div>
+                    <div class="card-value" id="totalProductos">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-title">Total Clientes</div>
+                    <div class="card-value" id="totalClientes">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-title">Pedidos Activos</div>
+                    <div class="card-value" id="totalPedidos">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-title">Ventas del Mes</div>
+                    <div class="card-value" id="totalVentas">$0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos Section -->
+        <div id="productos" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">Gestión de Productos</h1>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-box" id="searchProductos" placeholder="Buscar productos...">
+                <button class="btn btn-primary" onclick="openModal('modalProducto')">
+                    ➕ Agregar Producto
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProductos">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Clientes Section -->
+        <div id="clientes" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">Gestión de Clientes</h1>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-box" id="searchClientes" placeholder="Buscar clientes...">
+                <button class="btn btn-primary" onclick="openModal('modalCliente')">
+                    ➕ Agregar Cliente
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Dirección</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaClientes">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Proveedores Section -->
+        <div id="proveedores" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">Gestión de Proveedores</h1>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-box" id="searchProveedores" placeholder="Buscar proveedores...">
+                <button class="btn btn-primary" onclick="openModal('modalProveedor')">
+                    ➕ Agregar Proveedor
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Dirección</th>
+                            <th>Producto</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProveedores">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pedidos Section -->
+        <div id="pedidos" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">Gestión de Pedidos</h1>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-box" id="searchPedidos" placeholder="Buscar pedidos...">
+                <button class="btn btn-primary" onclick="openModal('modalPedido')">
+                    ➕ Agregar Pedido
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPedidos">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Ventas Section -->
+        <div id="ventas" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">Registro de Ventas</h1>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-box" id="searchVentas" placeholder="Buscar ventas...">
+                <button class="btn btn-primary" onclick="openModal('modalVenta')">
+                    ➕ Registrar Venta
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pedido</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Dirección</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaVentas">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inventario Section -->
+        <div id="inventario" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">Control de Inventario</h1>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-box" id="searchInventario" placeholder="Buscar en inventario...">
+                <button class="btn btn-primary" onclick="openModal('modalInventario')">
+                    ➕ Agregar al Inventario
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Producto</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                            <th>Última Actualización</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaInventario">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recetas Section -->
+        <div id="recetas" class="content-section">
+            <div class="section-header">
+                <h1 class="section-title">Recetas de Mermeladas</h1>
+            </div>
+            <div class="controls">
+                <input type="text" class="search-box" id="searchRecetas" placeholder="Buscar recetas...">
+                <button class="btn btn-primary" onclick="openModal('modalReceta')">
+                    ➕ Agregar Receta
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Ingredientes</th>
+                            <th>Tiempo</th>
+                            <th>Rendimiento</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaRecetas">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- Modals -->
+    <!-- Modal Producto -->
+    <div id="modalProducto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Agregar/Editar Producto</h2>
+                <span class="close" onclick="closeModal('modalProducto')">&times;</span>
+            </div>
+            <form id="formProducto">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nombre del Producto</label>
+                        <input type="text" class="form-input" id="nombreProducto" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Categoría</label>
+                        <input type="text" class="form-input" id="categoriaProducto" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Precio</label>
+                        <input type="number" class="form-input" id="precioProducto" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Stock</label>
+                        <input type="number" class="form-input" id="stockProducto" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Cliente -->
+    <div id="modalCliente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Agregar/Editar Cliente</h2>
+                <span class="close" onclick="closeModal('modalCliente')">&times;</span>
+            </div>
+            <form id="formCliente">
+                <div class="form-group">
+                    <label class="form-label">Nombre Completo</label>
+                    <input type="text" class="form-input" id="nombreCliente" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="emailCliente" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teléfono</label>
+                        <input type="tel" class="form-input" id="telefonoCliente" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" class="form-input" id="direccionCliente" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Proveedor -->
+    <div id="modalProveedor" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Agregar/Editar Proveedor</h2>
+                <span class="close" onclick="closeModal('modalProveedor')">&times;</span>
+            </div>
+            <form id="formProveedor">
+                <div class="form-group">
+                    <label class="form-label">Nombre de la Empresa</label>
+                    <input type="text" class="form-input" id="nombreProveedor" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="emailProveedor" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teléfono</label>
+                        <input type="tel" class="form-input" id="telefonoProveedor" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Dirección</label>
+                        <input type="text" class="form-input" id="direccionProveedor" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Producto que Suministra</label>
+                        <input type="text" class="form-input" id="productoProveedor" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Guardar Proveedor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pedido -->
+    <div id="modalPedido" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Agregar/Editar Pedido</h2>
+                <span class="close" onclick="closeModal('modalPedido')">&times;</span>
+            </div>
+            <form id="formPedido">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Cliente</label>
+                        <select class="form-input" id="clientePedido" required>
+                            <option value="">Seleccionar cliente...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Producto</label>
+                        <select class="form-input" id="productoPedido" required>
+                            <option value="">Seleccionar producto...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Cantidad</label>
+                        <input type="number" class="form-input" id="cantidadPedido" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Estado</label>
+                        <select class="form-input" id="estadoPedido" required>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En Proceso">En Proceso</option>
+                            <option value="Completado">Completado</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Guardar Pedido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Venta -->
+    <div id="modalVenta" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Registrar Venta</h2>
+                <span class="close" onclick="closeModal('modalVenta')">&times;</span>
+            </div>
+            <form id="formVenta">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Pedido</label>
+                        <select class="form-input" id="pedidoVenta" required>
+                            <option value="">Seleccionar pedido...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-input" id="fechaVenta" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dirección de Entrega</label>
+                    <input type="text" class="form-input" id="direccionVenta" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Registrar Venta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Inventario -->
+    <div id="modalInventario" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Gestionar Inventario</h2>
+                <span class="close" onclick="closeModal('modalInventario')">&times;</span>
+            </div>
+            <form id="formInventario">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Producto</label>
+                        <select class="form-input" id="productoInventario" required>
+                            <option value="">Seleccionar producto...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Stock Actual</label>
+                        <input type="number" class="form-input" id="stockInventario" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Stock Mínimo</label>
+                    <input type="number" class="form-input" id="stockMinimoInventario" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Actualizar Inventario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Receta -->
+    <div id="modalReceta" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Agregar/Editar Receta</h2>
+                <span class="close" onclick="closeModal('modalReceta')">&times;</span>
+            </div>
+            <form id="formReceta">
+                <div class="form-group">
+                    <label class="form-label">Nombre de la Receta</label>
+                    <input type="text" class="form-input" id="nombreReceta" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ingredientes</label>
+                    <textarea class="form-input" id="ingredientesReceta" rows="4" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Tiempo (minutos)</label>
+                        <input type="number" class="form-input" id="tiempoReceta" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Rendimiento (unidades)</label>
+                        <input type="number" class="form-input" id="rendimientoReceta" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Guardar Receta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage with sample data
+        let data = {
+            productos: JSON.parse(localStorage.getItem('productos')) || [
+                { id: 1, nombre: "Mermelada de Fresa", categoria: "Frutas Rojas", precio: 12.50, stock: 45 },
+                { id: 2, nombre: "Mermelada de Naranja", categoria: "Cítricos", precio: 11.00, stock: 32 },
+                { id: 3, nombre: "Mermelada de Durazno", categoria: "Frutas Dulces", precio: 13.75, stock: 28 },
+                { id: 4, nombre: "Mermelada de Mora", categoria: "Frutas Rojas", precio: 14.25, stock: 19 },
+                { id: 5, nombre: "Mermelada de Mango", categoria: "Frutas Tropicales", precio: 15.00, stock: 22 }
+            ],
+            clientes: JSON.parse(localStorage.getItem('clientes')) || [
+                { id: 1, nombre: "María González", email: "maria.gonzalez@email.com", telefono: "+52 555-0123", direccion: "Av. Reforma 123, CDMX" },
+                { id: 2, nombre: "Carlos Rodríguez", email: "carlos.rodriguez@email.com", telefono: "+52 555-0456", direccion: "Calle Juárez 456, Guadalajara" },
+                { id: 3, nombre: "Ana Martínez", email: "ana.martinez@email.com", telefono: "+52 555-0789", direccion: "Blvd. Insurgentes 789, Monterrey" },
+                { id: 4, nombre: "Luis Hernández", email: "luis.hernandez@email.com", telefono: "+52 555-0321", direccion: "Av. Universidad 321, Puebla" }
+            ],
+            proveedores: JSON.parse(localStorage.getItem('proveedores')) || [
+                { id: 1, nombre: "Frutas del Valle S.A.", email: "ventas@frutasdelvalle.com", telefono: "+52 555-1111", direccion: "Zona Industrial Norte, Michoacán", producto: "Fresas Orgánicas" },
+                { id: 2, nombre: "Cítricos Mexicanos", email: "contacto@citricosmx.com", telefono: "+52 555-2222", direccion: "Carretera Federal 200, Veracruz", producto: "Naranjas Valencia" },
+                { id: 3, nombre: "Azúcar Refinada Premium", email: "info@azucarpremium.com", telefono: "+52 555-3333", direccion: "Parque Industrial, Morelos", producto: "Azúcar Refinada" },
+                { id: 4, nombre: "Envases Ecológicos", email: "pedidos@envaseseco.com", telefono: "+52 555-4444", direccion: "Zona Metropolitana, Estado de México", producto: "Frascos de Vidrio" }
+            ],
+            pedidos: JSON.parse(localStorage.getItem('pedidos')) || [
+                { id: 1, clienteId: 1, productoId: 1, cantidad: 12, total: "150.00", estado: "Completado" },
+                { id: 2, clienteId: 2, productoId: 3, cantidad: 8, total: "110.00", estado: "En Proceso" },
+                { id: 3, clienteId: 3, productoId: 2, cantidad: 15, total: "165.00", estado: "Pendiente" },
+                { id: 4, clienteId: 4, productoId: 5, cantidad: 6, total: "90.00", estado: "Completado" },
+                { id: 5, clienteId: 1, productoId: 4, cantidad: 10, total: "142.50", estado: "En Proceso" }
+            ],
+            ventas: JSON.parse(localStorage.getItem('ventas')) || [
+                { id: 1, pedidoId: 1, fecha: "2024-01-15", total: "150.00", direccion: "Av. Reforma 123, CDMX" },
+                { id: 2, pedidoId: 4, fecha: "2024-01-18", total: "90.00", direccion: "Av. Universidad 321, Puebla" },
+                { id: 3, pedidoId: 2, fecha: "2024-01-20", total: "110.00", direccion: "Calle Juárez 456, Guadalajara" }
+            ],
+            inventario: JSON.parse(localStorage.getItem('inventario')) || [
+                { id: 1, productoId: 1, stockActual: 45, stockMinimo: 20, ultimaActualizacion: "2024-01-20" },
+                { id: 2, productoId: 2, stockActual: 32, stockMinimo: 25, ultimaActualizacion: "2024-01-19" },
+                { id: 3, productoId: 3, stockActual: 28, stockMinimo: 30, ultimaActualizacion: "2024-01-18" },
+                { id: 4, productoId: 4, stockActual: 19, stockMinimo: 15, ultimaActualizacion: "2024-01-17" },
+                { id: 5, productoId: 5, stockActual: 22, stockMinimo: 20, ultimaActualizacion: "2024-01-16" }
+            ],
+            recetas: JSON.parse(localStorage.getItem('recetas')) || [
+                { id: 1, nombre: "Mermelada Clásica de Fresa", ingredientes: "2 kg fresas frescas, 1.5 kg azúcar, jugo de 2 limones, 1 sobre pectina", tiempo: 45, rendimiento: 8 },
+                { id: 2, nombre: "Mermelada de Naranja Amarga", ingredientes: "2 kg naranjas, 1.8 kg azúcar, 500ml agua, ralladura de naranja", tiempo: 60, rendimiento: 10 },
+                { id: 3, nombre: "Mermelada de Durazno Especiada", ingredientes: "2.5 kg duraznos, 1.6 kg azúcar, canela, vainilla, jugo de limón", tiempo: 50, rendimiento: 9 },
+                { id: 4, nombre: "Mermelada de Mora Silvestre", ingredientes: "2 kg moras, 1.4 kg azúcar, pectina natural, jugo de limón", tiempo: 40, rendimiento: 7 }
+            ]
+        };
+
+        let editingId = null;
+        let currentSection = 'dashboard';
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from nav items and floating options
+            document.querySelectorAll('.nav-item, .floating-option').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.add('active');
+            
+            // Add active class to clicked nav item or floating option
+            if (sectionName === 'cargar-html' || sectionName === 'configuracion') {
+                // For floating menu options
+                if (event && event.target) {
+                    const option = event.target.closest('.floating-option');
+                    if (option) {
+                        option.classList.add('active');
+                    }
+                }
+                // Hide floating menu after selection
+                const menu = document.getElementById('floatingAdminMenu');
+                const btn = document.getElementById('floatingAdminBtn');
+                menu.classList.remove('show');
+                btn.classList.remove('collapsed');
+            } else {
+                // For sidebar nav items
+                if (event && event.target) {
+                    const navItem = event.target.closest('.nav-item');
+                    if (navItem) {
+                        navItem.classList.add('active');
+                    }
+                }
+            }
+            
+            currentSection = sectionName;
+            
+            // Load data for the section
+            loadSectionData(sectionName);
+        }
+
+        // Floating Admin Button functionality
+        function abrirArchivoHTML() {
+            // Nombre de tu archivo HTML (cambia "mi-archivo" por el nombre de tu archivo)
+            const nombreArchivo = "admis"; // 👈 Pon aquí el nombre de tu archivo
+            
+            // Construir la URL del archivo
+            const url = nombreArchivo.endsWith('.html') ? `./${nombreArchivo}` : `./${nombreArchivo}.html`;
+            
+            // Abrir directamente en la misma ventana
+            window.location.href = url;
+        }
+
+        function loadSectionData(section) {
+            switch(section) {
+                case 'dashboard':
+                    updateDashboard();
+                    break;
+                case 'productos':
+                    renderTable('productos');
+                    break;
+                case 'clientes':
+                    renderTable('clientes');
+                    break;
+                case 'proveedores':
+                    renderTable('proveedores');
+                    break;
+                case 'pedidos':
+                    renderTable('pedidos');
+                    updatePedidoSelects();
+                    break;
+                case 'ventas':
+                    renderTable('ventas');
+                    updateVentaSelects();
+                    break;
+                case 'inventario':
+                    renderTable('inventario');
+                    updateInventarioSelects();
+                    break;
+                case 'recetas':
+                    renderTable('recetas');
+                    break;
+            }
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+            editingId = null;
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            editingId = null;
+            // Reset form
+            const form = document.querySelector(`#${modalId} form`);
+            if (form) form.reset();
+        }
+
+        // Save to localStorage
+        function saveData(type) {
+            localStorage.setItem(type, JSON.stringify(data[type]));
+        }
+
+        // Generate ID
+        function generateId(type) {
+            return data[type].length > 0 ? Math.max(...data[type].map(item => item.id)) + 1 : 1;
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            document.getElementById('totalProductos').textContent = data.productos.length;
+            document.getElementById('totalClientes').textContent = data.clientes.length;
+            document.getElementById('totalPedidos').textContent = data.pedidos.filter(p => p.estado !== 'Completado').length;
+            
+            const totalVentas = data.ventas.reduce((sum, venta) => sum + parseFloat(venta.total), 0);
+            document.getElementById('totalVentas').textContent = `$${totalVentas.toFixed(2)}`;
+        }
+
+        // Render Tables
+        function renderTable(type) {
+            const tbody = document.getElementById(`tabla${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            tbody.innerHTML = '';
+
+            data[type].forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = getRowHTML(type, item);
+                tbody.appendChild(row);
+            });
+        }
+
+        function getRowHTML(type, item) {
+            switch(type) {
+                case 'productos':
+                    return `
+                        <td>${item.id}</td>
+                        <td>${item.nombre}</td>
+                        <td>${item.categoria}</td>
+                        <td>$${item.precio}</td>
+                        <td>${item.stock}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewDetails('${type}', ${item.id})">👁️</button>
+                            <button class="btn btn-warning" onclick="editItem('${type}', ${item.id})">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+                        </td>
+                    `;
+                case 'clientes':
+                    return `
+                        <td>${item.id}</td>
+                        <td>${item.nombre}</td>
+                        <td>${item.email}</td>
+                        <td>${item.telefono}</td>
+                        <td>${item.direccion}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewDetails('${type}', ${item.id})">👁️</button>
+                            <button class="btn btn-warning" onclick="editItem('${type}', ${item.id})">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+                        </td>
+                    `;
+                case 'proveedores':
+                    return `
+                        <td>${item.id}</td>
+                        <td>${item.nombre}</td>
+                        <td>${item.email}</td>
+                        <td>${item.telefono}</td>
+                        <td>${item.direccion}</td>
+                        <td>${item.producto}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewDetails('${type}', ${item.id})">👁️</button>
+                            <button class="btn btn-warning" onclick="editItem('${type}', ${item.id})">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+                        </td>
+                    `;
+                case 'pedidos':
+                    const cliente = data.clientes.find(c => c.id == item.clienteId);
+                    const producto = data.productos.find(p => p.id == item.productoId);
+                    return `
+                        <td>${item.id}</td>
+                        <td>${cliente ? cliente.nombre : 'N/A'}</td>
+                        <td>${producto ? producto.nombre : 'N/A'}</td>
+                        <td>${item.cantidad}</td>
+                        <td>$${item.total}</td>
+                        <td><span class="badge ${getStatusClass(item.estado)}">${item.estado}</span></td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewDetails('${type}', ${item.id})">👁️</button>
+                            <button class="btn btn-warning" onclick="editItem('${type}', ${item.id})">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+                        </td>
+                    `;
+                case 'ventas':
+                    const pedido = data.pedidos.find(p => p.id == item.pedidoId);
+                    const clienteVenta = pedido ? data.clientes.find(c => c.id == pedido.clienteId) : null;
+                    return `
+                        <td>${item.id}</td>
+                        <td>#${item.pedidoId}</td>
+                        <td>${clienteVenta ? clienteVenta.nombre : 'N/A'}</td>
+                        <td>${item.fecha}</td>
+                        <td>$${item.total}</td>
+                        <td>${item.direccion}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewDetails('${type}', ${item.id})">👁️</button>
+                            <button class="btn btn-warning" onclick="editItem('${type}', ${item.id})">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+                        </td>
+                    `;
+                case 'inventario':
+                    const productoInv = data.productos.find(p => p.id == item.productoId);
+                    const estado = item.stockActual <= item.stockMinimo ? 'Bajo' : 'Normal';
+                    return `
+                        <td>${item.id}</td>
+                        <td>${productoInv ? productoInv.nombre : 'N/A'}</td>
+                        <td>${item.stockActual}</td>
+                        <td>${item.stockMinimo}</td>
+                        <td>${item.ultimaActualizacion}</td>
+                        <td><span class="badge ${estado === 'Bajo' ? 'badge-danger' : 'badge-success'}">${estado}</span></td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewDetails('${type}', ${item.id})">👁️</button>
+                            <button class="btn btn-warning" onclick="editItem('${type}', ${item.id})">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+                        </td>
+                    `;
+                case 'recetas':
+                    return `
+                        <td>${item.id}</td>
+                        <td>${item.nombre}</td>
+                        <td>${item.ingredientes.substring(0, 50)}...</td>
+                        <td>${item.tiempo} min</td>
+                        <td>${item.rendimiento} unidades</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewDetails('${type}', ${item.id})">👁️</button>
+                            <button class="btn btn-warning" onclick="editItem('${type}', ${item.id})">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteItem('${type}', ${item.id})">🗑️</button>
+                        </td>
+                    `;
+            }
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'Pendiente': return 'badge-warning';
+                case 'En Proceso': return 'badge-info';
+                case 'Completado': return 'badge-success';
+                case 'Cancelado': return 'badge-danger';
+                default: return 'badge-secondary';
+            }
+        }
+
+        // CRUD Operations
+        function viewDetails(type, id) {
+            const item = data[type].find(item => item.id === id);
+            if (item) {
+                alert(`Detalles de ${type}:\n${JSON.stringify(item, null, 2)}`);
+            }
+        }
+
+        function editItem(type, id) {
+            const item = data[type].find(item => item.id === id);
+            if (item) {
+                editingId = id;
+                fillForm(type, item);
+                openModal(`modal${type.charAt(0).toUpperCase() + type.slice(1).slice(0, -1)}`);
+            }
+        }
+
+        function deleteItem(type, id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este elemento?')) {
+                data[type] = data[type].filter(item => item.id !== id);
+                saveData(type);
+                renderTable(type);
+                updateDashboard();
+            }
+        }
+
+        function fillForm(type, item) {
+            switch(type) {
+                case 'productos':
+                    document.getElementById('nombreProducto').value = item.nombre;
+                    document.getElementById('categoriaProducto').value = item.categoria;
+                    document.getElementById('precioProducto').value = item.precio;
+                    document.getElementById('stockProducto').value = item.stock;
+                    break;
+                case 'clientes':
+                    document.getElementById('nombreCliente').value = item.nombre;
+                    document.getElementById('emailCliente').value = item.email;
+                    document.getElementById('telefonoCliente').value = item.telefono;
+                    document.getElementById('direccionCliente').value = item.direccion;
+                    break;
+                case 'proveedores':
+                    document.getElementById('nombreProveedor').value = item.nombre;
+                    document.getElementById('emailProveedor').value = item.email;
+                    document.getElementById('telefonoProveedor').value = item.telefono;
+                    document.getElementById('direccionProveedor').value = item.direccion;
+                    document.getElementById('productoProveedor').value = item.producto;
+                    break;
+                case 'pedidos':
+                    document.getElementById('clientePedido').value = item.clienteId;
+                    document.getElementById('productoPedido').value = item.productoId;
+                    document.getElementById('cantidadPedido').value = item.cantidad;
+                    document.getElementById('estadoPedido').value = item.estado;
+                    break;
+                case 'ventas':
+                    document.getElementById('pedidoVenta').value = item.pedidoId;
+                    document.getElementById('fechaVenta').value = item.fecha;
+                    document.getElementById('direccionVenta').value = item.direccion;
+                    break;
+                case 'inventario':
+                    document.getElementById('productoInventario').value = item.productoId;
+                    document.getElementById('stockInventario').value = item.stockActual;
+                    document.getElementById('stockMinimoInventario').value = item.stockMinimo;
+                    break;
+                case 'recetas':
+                    document.getElementById('nombreReceta').value = item.nombre;
+                    document.getElementById('ingredientesReceta').value = item.ingredientes;
+                    document.getElementById('tiempoReceta').value = item.tiempo;
+                    document.getElementById('rendimientoReceta').value = item.rendimiento;
+                    break;
+            }
+        }
+
+        // Update Select Options
+        function updatePedidoSelects() {
+            const clienteSelect = document.getElementById('clientePedido');
+            const productoSelect = document.getElementById('productoPedido');
+            
+            clienteSelect.innerHTML = '<option value="">Seleccionar cliente...</option>';
+            data.clientes.forEach(cliente => {
+                clienteSelect.innerHTML += `<option value="${cliente.id}">${cliente.nombre}</option>`;
+            });
+            
+            productoSelect.innerHTML = '<option value="">Seleccionar producto...</option>';
+            data.productos.forEach(producto => {
+                productoSelect.innerHTML += `<option value="${producto.id}">${producto.nombre}</option>`;
+            });
+        }
+
+        function updateVentaSelects() {
+            const pedidoSelect = document.getElementById('pedidoVenta');
+            pedidoSelect.innerHTML = '<option value="">Seleccionar pedido...</option>';
+            data.pedidos.forEach(pedido => {
+                const cliente = data.clientes.find(c => c.id == pedido.clienteId);
+                pedidoSelect.innerHTML += `<option value="${pedido.id}">#${pedido.id} - ${cliente ? cliente.nombre : 'N/A'}</option>`;
+            });
+        }
+
+        function updateInventarioSelects() {
+            const productoSelect = document.getElementById('productoInventario');
+            productoSelect.innerHTML = '<option value="">Seleccionar producto...</option>';
+            data.productos.forEach(producto => {
+                productoSelect.innerHTML += `<option value="${producto.id}">${producto.nombre}</option>`;
+            });
+        }
+
+        // Search Functionality
+        function setupSearch() {
+            const searchInputs = document.querySelectorAll('.search-box');
+            searchInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const type = this.id.replace('search', '').toLowerCase();
+                    filterTable(type, searchTerm);
+                });
+            });
+        }
+
+        function filterTable(type, searchTerm) {
+            const tbody = document.getElementById(`tabla${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            const rows = tbody.querySelectorAll('tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        // Form Submissions
+        document.getElementById('formProducto').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const producto = {
+                id: editingId || generateId('productos'),
+                nombre: document.getElementById('nombreProducto').value,
+                categoria: document.getElementById('categoriaProducto').value,
+                precio: parseFloat(document.getElementById('precioProducto').value),
+                stock: parseInt(document.getElementById('stockProducto').value)
+            };
+            
+            if (editingId) {
+                const index = data.productos.findIndex(p => p.id === editingId);
+                data.productos[index] = producto;
+            } else {
+                data.productos.push(producto);
+            }
+            
+            saveData('productos');
+            renderTable('productos');
+            closeModal('modalProducto');
+            updateDashboard();
+        });
+
+        document.getElementById('formCliente').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const cliente = {
+                id: editingId || generateId('clientes'),
+                nombre: document.getElementById('nombreCliente').value,
+                email: document.getElementById('emailCliente').value,
+                telefono: document.getElementById('telefonoCliente').value,
+                direccion: document.getElementById('direccionCliente').value
+            };
+            
+            if (editingId) {
+                const index = data.clientes.findIndex(c => c.id === editingId);
+                data.clientes[index] = cliente;
+            } else {
+                data.clientes.push(cliente);
+            }
+            
+            saveData('clientes');
+            renderTable('clientes');
+            closeModal('modalCliente');
+            updateDashboard();
+        });
+
+        document.getElementById('formProveedor').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const proveedor = {
+                id: editingId || generateId('proveedores'),
+                nombre: document.getElementById('nombreProveedor').value,
+                email: document.getElementById('emailProveedor').value,
+                telefono: document.getElementById('telefonoProveedor').value,
+                direccion: document.getElementById('direccionProveedor').value,
+                producto: document.getElementById('productoProveedor').value
+            };
+            
+            if (editingId) {
+                const index = data.proveedores.findIndex(p => p.id === editingId);
+                data.proveedores[index] = proveedor;
+            } else {
+                data.proveedores.push(proveedor);
+            }
+            
+            saveData('proveedores');
+            renderTable('proveedores');
+            closeModal('modalProveedor');
+        });
+
+        document.getElementById('formPedido').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const clienteId = parseInt(document.getElementById('clientePedido').value);
+            const productoId = parseInt(document.getElementById('productoPedido').value);
+            const cantidad = parseInt(document.getElementById('cantidadPedido').value);
+            const producto = data.productos.find(p => p.id === productoId);
+            const total = producto ? (producto.precio * cantidad) : 0;
+            
+            const pedido = {
+                id: editingId || generateId('pedidos'),
+                clienteId: clienteId,
+                productoId: productoId,
+                cantidad: cantidad,
+                total: total.toFixed(2),
+                estado: document.getElementById('estadoPedido').value
+            };
+            
+            if (editingId) {
+                const index = data.pedidos.findIndex(p => p.id === editingId);
+                data.pedidos[index] = pedido;
+            } else {
+                data.pedidos.push(pedido);
+            }
+            
+            saveData('pedidos');
+            renderTable('pedidos');
+            closeModal('modalPedido');
+            updateDashboard();
+        });
+
+        document.getElementById('formVenta').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const pedidoId = parseInt(document.getElementById('pedidoVenta').value);
+            const pedido = data.pedidos.find(p => p.id === pedidoId);
+            
+            const venta = {
+                id: editingId || generateId('ventas'),
+                pedidoId: pedidoId,
+                fecha: document.getElementById('fechaVenta').value,
+                total: pedido ? pedido.total : 0,
+                direccion: document.getElementById('direccionVenta').value
+            };
+            
+            if (editingId) {
+                const index = data.ventas.findIndex(v => v.id === editingId);
+                data.ventas[index] = venta;
+            } else {
+                data.ventas.push(venta);
+            }
+            
+            saveData('ventas');
+            renderTable('ventas');
+            closeModal('modalVenta');
+            updateDashboard();
+        });
+
+        document.getElementById('formInventario').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const inventario = {
+                id: editingId || generateId('inventario'),
+                productoId: parseInt(document.getElementById('productoInventario').value),
+                stockActual: parseInt(document.getElementById('stockInventario').value),
+                stockMinimo: parseInt(document.getElementById('stockMinimoInventario').value),
+                ultimaActualizacion: new Date().toLocaleDateString()
+            };
+            
+            if (editingId) {
+                const index = data.inventario.findIndex(i => i.id === editingId);
+                data.inventario[index] = inventario;
+            } else {
+                data.inventario.push(inventario);
+            }
+            
+            saveData('inventario');
+            renderTable('inventario');
+            closeModal('modalInventario');
+        });
+
+        document.getElementById('formReceta').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const receta = {
+                id: editingId || generateId('recetas'),
+                nombre: document.getElementById('nombreReceta').value,
+                ingredientes: document.getElementById('ingredientesReceta').value,
+                tiempo: parseInt(document.getElementById('tiempoReceta').value),
+                rendimiento: parseInt(document.getElementById('rendimientoReceta').value)
+            };
+            
+            if (editingId) {
+                const index = data.recetas.findIndex(r => r.id === editingId);
+                data.recetas[index] = receta;
+            } else {
+                data.recetas.push(receta);
+            }
+            
+            saveData('recetas');
+            renderTable('recetas');
+            closeModal('modalReceta');
+        });
+
+        // HTML Loader Functions
+        function cargarHTML() {
+            const fileName = document.getElementById('htmlFileName').value.trim();
+            const url = document.getElementById('htmlUrl').value.trim();
+            const viewer = document.getElementById('htmlViewer');
+            
+            let finalUrl = '';
+            
+            // Priorizar nombre de archivo si está presente
+            if (fileName) {
+                // Construir URL relativa con el nombre del archivo
+                finalUrl = `./${fileName}.html`;
+            } else if (url) {
+                // Usar URL completa si no hay nombre de archivo
+                try {
+                    new URL(url);
+                    finalUrl = url;
+                } catch (e) {
+                    alert('Por favor, ingresa una URL válida (debe comenzar con http:// o https://)');
+                    return;
+                }
+            } else {
+                alert('Por favor, ingresa el nombre del archivo o una URL válida');
+                return;
+            }
+            
+            // Crear iframe para mostrar el contenido
+            viewer.innerHTML = `
+                <iframe src="${finalUrl}" class="html-content" 
+                        onload="this.style.display='block'" 
+                        onerror="mostrarErrorCarga()"
+                        sandbox="allow-same-origin allow-scripts allow-popups allow-forms">
+                </iframe>
+            `;
+        }
+        
+        function mostrarErrorCarga() {
+            const viewer = document.getElementById('htmlViewer');
+            viewer.innerHTML = `
+                <div class="viewer-placeholder">
+                    <div class="placeholder-icon">❌</div>
+                    <h3>Error al cargar</h3>
+                    <p>No se pudo cargar el archivo HTML. Verifica que la URL sea correcta y accesible.</p>
+                </div>
+            `;
+        }
+        
+        function limpiarVisor() {
+            const viewer = document.getElementById('htmlViewer');
+            document.getElementById('htmlFileName').value = '';
+            document.getElementById('htmlUrl').value = '';
+            viewer.innerHTML = `
+                <div class="viewer-placeholder">
+                    <div class="placeholder-icon">🌐</div>
+                    <h3>Visor de HTML</h3>
+                    <p>Escribe el nombre de tu archivo HTML o pega una URL completa para visualizarlo aquí</p>
+                </div>
+            `;
+        }
+        
+        // Configuration Functions
+        function guardarConfiguracion() {
+            const nombreEmpresa = document.getElementById('nombreEmpresa').value;
+            const moneda = document.getElementById('moneda').value;
+            
+            const config = {
+                nombreEmpresa: nombreEmpresa,
+                moneda: moneda,
+                fechaActualizacion: new Date().toISOString()
+            };
+            
+            localStorage.setItem('configuracion', JSON.stringify(config));
+            
+            // Actualizar el logo en la sidebar
+            document.querySelector('.logo').textContent = nombreEmpresa;
+            
+            alert('Configuración guardada exitosamente');
+        }
+        
+        function exportarDatos() {
+            const datosCompletos = {
+                ...data,
+                configuracion: JSON.parse(localStorage.getItem('configuracion') || '{}'),
+                fechaExportacion: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(datosCompletos, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `diem_backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+        
+        function importarDatos() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        
+                        // Validar estructura de datos
+                        if (importedData.productos && importedData.clientes) {
+                            // Confirmar importación
+                            if (confirm('¿Estás seguro de que quieres importar estos datos? Esto reemplazará todos los datos actuales.')) {
+                                // Importar datos
+                                Object.keys(data).forEach(key => {
+                                    if (importedData[key]) {
+                                        data[key] = importedData[key];
+                                        saveData(key);
+                                    }
+                                });
+                                
+                                // Importar configuración si existe
+                                if (importedData.configuracion) {
+                                    localStorage.setItem('configuracion', JSON.stringify(importedData.configuracion));
+                                }
+                                
+                                alert('Datos importados exitosamente');
+                                location.reload(); // Recargar para mostrar los nuevos datos
+                            }
+                        } else {
+                            alert('El archivo no tiene el formato correcto');
+                        }
+                    } catch (error) {
+                        alert('Error al leer el archivo. Asegúrate de que sea un archivo JSON válido.');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupSearch();
+            updateDashboard();
+            renderTable('productos');
+            
+            // Set today's date as default for sales
+            document.getElementById('fechaVenta').value = new Date().toISOString().split('T')[0];
+            
+            // Load saved configuration
+            const savedConfig = JSON.parse(localStorage.getItem('configuracion') || '{}');
+            if (savedConfig.nombreEmpresa) {
+                document.getElementById('nombreEmpresa').value = savedConfig.nombreEmpresa;
+                document.querySelector('.logo').textContent = savedConfig.nombreEmpresa;
+            }
+            if (savedConfig.moneda) {
+                document.getElementById('moneda').value = savedConfig.moneda;
+            }
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+            
+            // Auto-expand floating button on hover
+            const floatingBtn = document.getElementById('floatingAdminBtn');
+            floatingBtn.addEventListener('mouseenter', function() {
+                this.classList.remove('collapsed');
+            });
+            
+            // Auto-collapse floating button when not hovering
+            floatingBtn.addEventListener('mouseleave', function() {
+                setTimeout(() => {
+                    if (!this.matches(':hover')) {
+                        this.classList.add('collapsed');
+                    }
+                }, 2000);
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9878463541c1e716',t:'MTc1OTI4MzA2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIEM - Administración Financiera</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #e0f2e7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: rgba(21, 128, 61, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #22c55e, #16a34a, #15803d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #a7f3d0;
+            opacity: 0.9;
+        }
+
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(34, 197, 94, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #16a34a, #15803d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #22c55e;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            background: rgba(21, 128, 61, 0.1);
+            border: 2px solid rgba(34, 197, 94, 0.3);
+            border-radius: 25px;
+            color: #e0f2e7;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .search-input::placeholder {
+            color: #a7f3d0;
+            opacity: 0.7;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #22c55e;
+            font-size: 1.2rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #16a34a, #15803d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(34, 197, 94, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #dc2626, #b91c1c);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .table-container {
+            background: rgba(21, 128, 61, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            backdrop-filter: blur(10px);
+            overflow: auto;
+            max-height: 600px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border: 2px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .table th,
+        .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-right: 1px solid rgba(34, 197, 94, 0.2);
+            border-bottom: 1px solid rgba(34, 197, 94, 0.2);
+            position: relative;
+        }
+
+        .table th {
+            background: rgba(21, 128, 61, 0.3);
+            color: #22c55e;
+            font-weight: 600;
+            font-size: 1rem;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-top: 2px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .table th:first-child {
+            border-left: 2px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .table td {
+            color: #e0f2e7;
+            font-size: 0.95rem;
+            background: rgba(21, 128, 61, 0.02);
+        }
+
+        .table td:first-child {
+            border-left: 2px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .table tr:hover td {
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .table tr:nth-child(even) td {
+            background: rgba(21, 128, 61, 0.05);
+        }
+
+        .table tr:nth-child(even):hover td {
+            background: rgba(34, 197, 94, 0.15);
+        }
+
+        .editable-cell {
+            cursor: text;
+            min-width: 100px;
+        }
+
+        .editable-cell:hover {
+            background: rgba(34, 197, 94, 0.2) !important;
+        }
+
+        .editable-cell:focus {
+            outline: 2px solid #22c55e;
+            background: rgba(34, 197, 94, 0.3) !important;
+        }
+
+        .add-row-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 2px dashed rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .add-row-btn:hover {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+            transform: translateY(-1px);
+        }
+
+        .row-number {
+            background: rgba(21, 128, 61, 0.2) !important;
+            color: #22c55e !important;
+            font-weight: 600;
+            text-align: center;
+            min-width: 50px;
+        }
+
+        .delete-row-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .delete-row-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: scale(1.05);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .financial-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: rgba(21, 128, 61, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .summary-card.positive .stat-number {
+            color: #22c55e;
+        }
+
+        .summary-card.negative .stat-number {
+            color: #ef4444;
+        }
+
+        .summary-card.neutral .stat-number {
+            color: #3b82f6;
+        }
+
+        .stat-label {
+            color: #a7f3d0;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .close {
+            color: #a7f3d0;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #22c55e;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #22c55e;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(21, 128, 61, 0.1);
+            border: 2px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px;
+            color: #e0f2e7;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .form-input::placeholder {
+            color: #a7f3d0;
+            opacity: 0.7;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .search-container {
+                max-width: none;
+                order: -1;
+            }
+
+            .tabs-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tab-btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .financial-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+
+            .table th,
+            .table td {
+                padding: 10px 8px;
+                font-size: 0.85rem;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .btn-small {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💼 DIEM - Administración Financiera</h1>
+            <p>Sistema completo de gestión financiera y presupuestaria</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="showTab('ingresos-egresos')">
+                💰 Ingresos y Egresos
+            </button>
+            <button class="tab-btn" onclick="showTab('resumen-mensual')">
+                📊 Resumen Mensual
+            </button>
+            <button class="tab-btn" onclick="showTab('presupuesto')">
+                📋 Presupuesto
+            </button>
+        </div>
+
+        <!-- Ingresos y Egresos Tab -->
+        <div id="ingresos-egresos" class="tab-content active">
+            <div class="section-header">
+                <h2 class="section-title">Ingresos y Egresos</h2>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchMovimientos" placeholder="Buscar movimientos...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('movimientoFinancieroModal')">➕ Nuevo Movimiento</button>
+            </div>
+
+            <!-- Resumen rápido -->
+            <div class="financial-summary">
+                <div class="summary-card positive">
+                    <div class="stat-number" id="totalIngresos">$1,250.00</div>
+                    <div class="stat-label">Total Ingresos</div>
+                </div>
+                <div class="summary-card negative">
+                    <div class="stat-number" id="totalEgresos">$850.00</div>
+                    <div class="stat-label">Total Egresos</div>
+                </div>
+                <div class="summary-card neutral">
+                    <div class="stat-number" id="saldoActual">$400.00</div>
+                    <div class="stat-label">Saldo Actual</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table" id="movimientosTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Descripción</th>
+                            <th>Ingreso</th>
+                            <th>Egreso</th>
+                            <th>Forma de Pago</th>
+                            <th>Monto</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="movimientosFinancierosTable">
+                        <tr>
+                            <td class="row-number">1</td>
+                            <td class="editable-cell" contenteditable="true">2024-01-15</td>
+                            <td class="editable-cell" contenteditable="true">Venta de productos - Ana García</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #22c55e;">$25.50</td>
+                            <td class="editable-cell" contenteditable="true">-</td>
+                            <td class="editable-cell" contenteditable="true">Transferencia</td>
+                            <td class="editable-cell" contenteditable="true"><strong>$25.50</strong></td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                        <tr>
+                            <td class="row-number">2</td>
+                            <td class="editable-cell" contenteditable="true">2024-01-10</td>
+                            <td class="editable-cell" contenteditable="true">Compra de fresas frescas</td>
+                            <td class="editable-cell" contenteditable="true">-</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444;">$175.00</td>
+                            <td class="editable-cell" contenteditable="true">Transferencia</td>
+                            <td class="editable-cell" contenteditable="true"><strong>$175.00</strong></td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                        <tr>
+                            <td class="row-number">3</td>
+                            <td class="editable-cell" contenteditable="true">2024-01-08</td>
+                            <td class="editable-cell" contenteditable="true">Venta de productos - Carlos López</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #22c55e;">$42.00</td>
+                            <td class="editable-cell" contenteditable="true">-</td>
+                            <td class="editable-cell" contenteditable="true">Efectivo</td>
+                            <td class="editable-cell" contenteditable="true"><strong>$42.00</strong></td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="add-row-btn" onclick="addRowMovimientos()">➕ Agregar Nueva Fila</button>
+            </div>
+        </div>
+
+        <!-- Resumen Mensual Tab -->
+        <div id="resumen-mensual" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">Resumen Mensual</h2>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <select class="form-input" id="mesSelector" style="width: auto; min-width: 150px;">
+                        <option value="2024-01">Enero 2024</option>
+                        <option value="2024-02">Febrero 2024</option>
+                        <option value="2024-03">Marzo 2024</option>
+                        <option value="2024-04">Abril 2024</option>
+                        <option value="2024-05">Mayo 2024</option>
+                        <option value="2024-06">Junio 2024</option>
+                    </select>
+                    <button class="btn btn-secondary">📊 Generar Reporte</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table" id="resumenTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Mes</th>
+                            <th>Ingresos Totales</th>
+                            <th>Egresos Totales</th>
+                            <th>Saldo</th>
+                            <th>Transacciones</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resumenMensualTable">
+                        <tr>
+                            <td class="row-number">1</td>
+                            <td class="editable-cell" contenteditable="true"><strong>Enero 2024</strong></td>
+                            <td class="editable-cell" contenteditable="true" style="color: #22c55e; font-weight: 600;">$1,250.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444; font-weight: 600;">$850.00</td>
+                            <td class="editable-cell" contenteditable="true"><strong style="color: #22c55e;">+$400.00</strong></td>
+                            <td class="editable-cell" contenteditable="true">24 movimientos</td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                        <tr>
+                            <td class="row-number">2</td>
+                            <td class="editable-cell" contenteditable="true"><strong>Diciembre 2023</strong></td>
+                            <td class="editable-cell" contenteditable="true" style="color: #22c55e; font-weight: 600;">$980.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444; font-weight: 600;">$1,200.00</td>
+                            <td class="editable-cell" contenteditable="true"><strong style="color: #ef4444;">-$220.00</strong></td>
+                            <td class="editable-cell" contenteditable="true">18 movimientos</td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                        <tr>
+                            <td class="row-number">3</td>
+                            <td class="editable-cell" contenteditable="true"><strong>Noviembre 2023</strong></td>
+                            <td class="editable-cell" contenteditable="true" style="color: #22c55e; font-weight: 600;">$1,150.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444; font-weight: 600;">$950.00</td>
+                            <td class="editable-cell" contenteditable="true"><strong style="color: #22c55e;">+$200.00</strong></td>
+                            <td class="editable-cell" contenteditable="true">21 movimientos</td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="add-row-btn" onclick="addRowResumen()">➕ Agregar Nueva Fila</button>
+            </div>
+        </div>
+
+        <!-- Presupuesto Tab -->
+        <div id="presupuesto" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">Gestión de Presupuesto</h2>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchPresupuesto" placeholder="Buscar categorías...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('presupuestoModal')">➕ Nueva Categoría</button>
+            </div>
+
+            <div class="table-container">
+                <table class="table" id="presupuestoTableMain">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Categoría</th>
+                            <th>Presupuesto Asignado</th>
+                            <th>Gasto Real</th>
+                            <th>Saldo</th>
+                            <th>% Utilizado</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="presupuestoTable">
+                        <tr>
+                            <td class="row-number">1</td>
+                            <td class="editable-cell" contenteditable="true"><strong>Materia Prima</strong></td>
+                            <td class="editable-cell" contenteditable="true">$1,000.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444;">$415.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #22c55e;"><strong>$585.00</strong></td>
+                            <td class="editable-cell" contenteditable="true">41.5%</td>
+                            <td class="editable-cell" contenteditable="true"><span class="badge badge-success">En Presupuesto</span></td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                        <tr>
+                            <td class="row-number">2</td>
+                            <td class="editable-cell" contenteditable="true"><strong>Marketing</strong></td>
+                            <td class="editable-cell" contenteditable="true">$300.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444;">$0.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #22c55e;"><strong>$300.00</strong></td>
+                            <td class="editable-cell" contenteditable="true">0.0%</td>
+                            <td class="editable-cell" contenteditable="true"><span class="badge badge-success">Sin Uso</span></td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                        <tr>
+                            <td class="row-number">3</td>
+                            <td class="editable-cell" contenteditable="true"><strong>Transporte</strong></td>
+                            <td class="editable-cell" contenteditable="true">$200.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444;">$180.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #fbbf24;"><strong>$20.00</strong></td>
+                            <td class="editable-cell" contenteditable="true">90.0%</td>
+                            <td class="editable-cell" contenteditable="true"><span class="badge badge-warning">Cerca del Límite</span></td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                        <tr>
+                            <td class="row-number">4</td>
+                            <td class="editable-cell" contenteditable="true"><strong>Equipamiento</strong></td>
+                            <td class="editable-cell" contenteditable="true">$500.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444;">$520.00</td>
+                            <td class="editable-cell" contenteditable="true" style="color: #ef4444;"><strong>-$20.00</strong></td>
+                            <td class="editable-cell" contenteditable="true">104.0%</td>
+                            <td class="editable-cell" contenteditable="true"><span class="badge badge-danger">Excedido</span></td>
+                            <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="add-row-btn" onclick="addRowPresupuesto()">➕ Agregar Nueva Fila</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Movimiento Financiero -->
+    <div id="movimientoFinancieroModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Nuevo Movimiento Financiero</h3>
+                <span class="close" onclick="closeModal('movimientoFinancieroModal')">&times;</span>
+            </div>
+            <form id="movimientoFinancieroForm">
+                <div class="form-group">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-input" id="movimientoFecha" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-input" id="movimientoDescripcion" placeholder="Ej: Venta de productos, Compra de materiales" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo de Movimiento</label>
+                    <select class="form-input" id="movimientoTipo" required>
+                        <option value="">Seleccionar tipo...</option>
+                        <option value="Ingreso">Ingreso</option>
+                        <option value="Egreso">Egreso</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Monto ($)</label>
+                    <input type="number" class="form-input" id="movimientoMonto" placeholder="0.00" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Forma de Pago</label>
+                    <select class="form-input" id="movimientoFormaPago" required>
+                        <option value="">Seleccionar forma de pago...</option>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia Bancaria</option>
+                        <option value="Tarjeta Débito">Tarjeta de Débito</option>
+                        <option value="Tarjeta Crédito">Tarjeta de Crédito</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="PayPal">PayPal</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('movimientoFinancieroModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Movimiento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Presupuesto -->
+    <div id="presupuestoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Nueva Categoría de Presupuesto</h3>
+                <span class="close" onclick="closeModal('presupuestoModal')">&times;</span>
+            </div>
+            <form id="presupuestoForm">
+                <div class="form-group">
+                    <label class="form-label">Categoría</label>
+                    <input type="text" class="form-input" id="presupuestoCategoria" placeholder="Ej: Marketing, Materia Prima" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Presupuesto Asignado ($)</label>
+                    <input type="number" class="form-input" id="presupuestoAsignado" placeholder="0.00" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Período</label>
+                    <select class="form-input" id="presupuestoPeriodo" required>
+                        <option value="">Seleccionar período...</option>
+                        <option value="Mensual">Mensual</option>
+                        <option value="Trimestral">Trimestral</option>
+                        <option value="Semestral">Semestral</option>
+                        <option value="Anual">Anual</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('presupuestoModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Categoría</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active class from all nav tabs
+            const navTabs = document.querySelectorAll('.tab-btn');
+            navTabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Form submissions
+        document.getElementById('movimientoFinancieroForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Movimiento financiero guardado exitosamente!');
+            closeModal('movimientoFinancieroModal');
+            this.reset();
+        });
+
+        document.getElementById('presupuestoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Categoría de presupuesto guardada exitosamente!');
+            closeModal('presupuestoModal');
+            this.reset();
+        });
+
+        // Data persistence functions
+        function saveTableData(tableId, data) {
+            localStorage.setItem(tableId, JSON.stringify(data));
+        }
+
+        function loadTableData(tableId) {
+            const data = localStorage.getItem(tableId);
+            return data ? JSON.parse(data) : null;
+        }
+
+        function getTableData(tableId) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tr');
+            const data = [];
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length > 0) {
+                    const rowData = [];
+                    cells.forEach((cell, index) => {
+                        if (index === cells.length - 1) {
+                            // Skip the actions column
+                            return;
+                        }
+                        if (index === 0) {
+                            // Skip row number, it will be auto-generated
+                            return;
+                        }
+                        rowData.push(cell.innerHTML);
+                    });
+                    data.push(rowData);
+                }
+            });
+            return data;
+        }
+
+        function renderTableData(tableId, data) {
+            const table = document.getElementById(tableId);
+            table.innerHTML = ''; // Clear existing rows
+            
+            data.forEach((rowData, index) => {
+                const newRow = table.insertRow();
+                
+                // Add row number
+                const rowNumberCell = newRow.insertCell();
+                rowNumberCell.className = 'row-number';
+                rowNumberCell.textContent = index + 1;
+                
+                // Add data cells
+                rowData.forEach(cellData => {
+                    const cell = newRow.insertCell();
+                    cell.className = 'editable-cell';
+                    cell.contentEditable = true;
+                    cell.innerHTML = cellData;
+                });
+                
+                // Add actions cell
+                const actionsCell = newRow.insertCell();
+                actionsCell.innerHTML = '<button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button>';
+            });
+        }
+
+        // Excel-like table functionality with persistence
+        function addRowMovimientos() {
+            const table = document.getElementById('movimientosFinancierosTable');
+            const rowCount = table.rows.length + 1;
+            const newRow = table.insertRow();
+            
+            newRow.innerHTML = `
+                <td class="row-number">${rowCount}</td>
+                <td class="editable-cell" contenteditable="true">2024-01-01</td>
+                <td class="editable-cell" contenteditable="true">Nueva descripción</td>
+                <td class="editable-cell" contenteditable="true">-</td>
+                <td class="editable-cell" contenteditable="true">-</td>
+                <td class="editable-cell" contenteditable="true">Efectivo</td>
+                <td class="editable-cell" contenteditable="true">$0.00</td>
+                <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+            `;
+            updateRowNumbers('movimientosFinancierosTable');
+            saveCurrentTableData('movimientosFinancierosTable');
+        }
+
+        function addRowResumen() {
+            const table = document.getElementById('resumenMensualTable');
+            const rowCount = table.rows.length + 1;
+            const newRow = table.insertRow();
+            
+            newRow.innerHTML = `
+                <td class="row-number">${rowCount}</td>
+                <td class="editable-cell" contenteditable="true"><strong>Nuevo Mes</strong></td>
+                <td class="editable-cell" contenteditable="true" style="color: #22c55e; font-weight: 600;">$0.00</td>
+                <td class="editable-cell" contenteditable="true" style="color: #ef4444; font-weight: 600;">$0.00</td>
+                <td class="editable-cell" contenteditable="true"><strong style="color: #22c55e;">$0.00</strong></td>
+                <td class="editable-cell" contenteditable="true">0 movimientos</td>
+                <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+            `;
+            updateRowNumbers('resumenMensualTable');
+            saveCurrentTableData('resumenMensualTable');
+        }
+
+        function addRowPresupuesto() {
+            const table = document.getElementById('presupuestoTable');
+            const rowCount = table.rows.length + 1;
+            const newRow = table.insertRow();
+            
+            newRow.innerHTML = `
+                <td class="row-number">${rowCount}</td>
+                <td class="editable-cell" contenteditable="true"><strong>Nueva Categoría</strong></td>
+                <td class="editable-cell" contenteditable="true">$0.00</td>
+                <td class="editable-cell" contenteditable="true" style="color: #ef4444;">$0.00</td>
+                <td class="editable-cell" contenteditable="true" style="color: #22c55e;"><strong>$0.00</strong></td>
+                <td class="editable-cell" contenteditable="true">0.0%</td>
+                <td class="editable-cell" contenteditable="true"><span class="badge badge-success">Sin Uso</span></td>
+                <td><button class="delete-row-btn" onclick="deleteRow(this)">🗑️</button></td>
+            `;
+            updateRowNumbers('presupuestoTable');
+            saveCurrentTableData('presupuestoTable');
+        }
+
+        function deleteRow(button) {
+            const row = button.closest('tr');
+            const table = row.closest('tbody');
+            const tableId = table.id;
+            row.remove();
+            updateRowNumbers(tableId);
+            saveCurrentTableData(tableId);
+        }
+
+        function updateRowNumbers(tableId) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tr');
+            rows.forEach((row, index) => {
+                const rowNumberCell = row.querySelector('.row-number');
+                if (rowNumberCell) {
+                    rowNumberCell.textContent = index + 1;
+                }
+            });
+        }
+
+        function saveCurrentTableData(tableId) {
+            const data = getTableData(tableId);
+            saveTableData(tableId, data);
+        }
+
+        // Load saved data on page load
+        function loadAllTableData() {
+            // Load Movimientos data
+            const movimientosData = loadTableData('movimientosFinancierosTable');
+            if (movimientosData && movimientosData.length > 0) {
+                renderTableData('movimientosFinancierosTable', movimientosData);
+            }
+
+            // Load Resumen data
+            const resumenData = loadTableData('resumenMensualTable');
+            if (resumenData && resumenData.length > 0) {
+                renderTableData('resumenMensualTable', resumenData);
+            }
+
+            // Load Presupuesto data
+            const presupuestoData = loadTableData('presupuestoTable');
+            if (presupuestoData && presupuestoData.length > 0) {
+                renderTableData('presupuestoTable', presupuestoData);
+            }
+        }
+
+        // Enhanced search functionality
+        document.getElementById('searchMovimientos').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#movimientosFinancierosTable tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        document.getElementById('searchPresupuesto').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#presupuestoTable tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        // Keyboard navigation for cells
+        document.addEventListener('keydown', function(e) {
+            if (e.target.classList.contains('editable-cell')) {
+                const currentCell = e.target;
+                const currentRow = currentCell.parentElement;
+                const currentTable = currentRow.closest('table');
+                const cells = Array.from(currentTable.querySelectorAll('.editable-cell'));
+                const currentIndex = cells.indexOf(currentCell);
+
+                switch(e.key) {
+                    case 'Tab':
+                        e.preventDefault();
+                        const nextIndex = e.shiftKey ? currentIndex - 1 : currentIndex + 1;
+                        if (cells[nextIndex]) {
+                            cells[nextIndex].focus();
+                        }
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        const cellsInColumn = Array.from(currentTable.querySelectorAll(`tr td:nth-child(${currentCell.cellIndex + 1})`))
+                            .filter(cell => cell.classList.contains('editable-cell'));
+                        const columnIndex = cellsInColumn.indexOf(currentCell);
+                        if (cellsInColumn[columnIndex + 1]) {
+                            cellsInColumn[columnIndex + 1].focus();
+                        }
+                        break;
+                }
+            }
+        });
+
+        // Auto-save functionality with persistence
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('editable-cell')) {
+                const table = e.target.closest('tbody');
+                if (table) {
+                    // Debounce the save to avoid too many saves
+                    clearTimeout(window.saveTimeout);
+                    window.saveTimeout = setTimeout(() => {
+                        saveCurrentTableData(table.id);
+                        console.log('Datos guardados automáticamente');
+                    }, 500);
+                }
+            }
+        });
+
+        // Set today's date as default for date inputs and load saved data
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value) {
+                    input.value = today;
+                }
+            });
+
+            // Load all saved table data
+            loadAllTableData();
+        });
+
+        // Month selector functionality
+        document.getElementById('mesSelector').addEventListener('change', function(e) {
+            console.log('Mes seleccionado:', e.target.value);
+            // Aquí puedes agregar lógica para filtrar datos por mes
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98784903d49ce716',t:'MTc1OTI4MzE3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
